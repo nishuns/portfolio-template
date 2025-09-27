@@ -1,0 +1,2826 @@
+<script>
+    // Simplified Particle background system
+    class CosmicParticleSystem {
+        constructor() {
+            this.container = document.getElementById('particleBackground');
+            if (!this.container) return;
+
+            this.particleCount = 50;
+            this.init();
+        }
+
+        init() {
+            // Create initial cosmic particles
+            this.createCosmicParticles();
+
+            // Continuously create new particles with varied intervals
+            this.startCosmicGeneration();
+        }
+
+        startCosmicGeneration() {
+            // Wave particles
+            setInterval(() => {
+                this.createCosmicWaveParticle();
+            }, 600);
+
+            // Pulsing particles
+            setInterval(() => {
+                this.createPulsingParticle();
+            }, 1200);
+
+            // Orbiting particles
+            setInterval(() => {
+                this.createOrbitingParticle();
+            }, 2000);
+        }
+
+        createCosmicParticles() {
+            for (let i = 0; i < this.particleCount; i++) {
+                setTimeout(() => {
+                    if (Math.random() < 0.7) {
+                        this.createCosmicWaveParticle();
+                    } else if (Math.random() < 0.8) {
+                        this.createPulsingParticle();
+                    } else {
+                        this.createOrbitingParticle();
+                    }
+                }, i * 150); // Stagger initial creation
+            }
+        }
+
+        createCosmicWaveParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+
+            // Cosmic properties
+            const colors = ['cosmic-blue', 'cosmic-purple', 'cosmic-cyan', 'cosmic-pink', 'cosmic-gold'];
+            const sizes = ['nano', 'small', 'medium', 'large', 'massive'];
+            const waveAnimations = ['cosmic-wave-1', 'cosmic-wave-2', 'cosmic-wave-3'];
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = sizes[Math.floor(Math.random() * sizes.length)];
+            const animation = waveAnimations[Math.floor(Math.random() * waveAnimations.length)];
+
+            particle.classList.add(color, size);
+
+            // Random starting position across screen width
+            const startX = Math.random() * window.innerWidth;
+            particle.style.left = startX + 'px';
+            particle.style.bottom = '-30px';
+
+            // Apply cosmic wave animation
+            const duration = 15 + Math.random() * 15; // 15-30 seconds
+            particle.style.animation = `${animation} ${duration}s ease-in-out infinite`;
+            particle.style.animationDelay = Math.random() * 5 + 's';
+
+            // Add some particles with custom transform origins for more variety
+            if (Math.random() < 0.3) {
+                particle.style.transformOrigin = `${Math.random() * 100}% ${Math.random() * 100}%`;
+            }
+
+            this.container.appendChild(particle);
+
+            // Remove after animation cycle
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, (duration + 5) * 1000);
+        }
+
+        createPulsingParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle pulsing';
+
+            const colors = ['cosmic-blue', 'cosmic-purple', 'cosmic-cyan', 'cosmic-gold'];
+            const sizes = ['small', 'medium', 'large'];
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = sizes[Math.floor(Math.random() * sizes.length)];
+
+            particle.classList.add(color, size);
+
+            // Position randomly across screen
+            const posX = 20 + Math.random() * (window.innerWidth - 40);
+            const posY = 20 + Math.random() * (window.innerHeight - 40);
+            
+            particle.style.left = posX + 'px';
+            particle.style.top = posY + 'px';
+            particle.style.position = 'fixed';
+
+            this.container.appendChild(particle);
+
+            // Remove after pulsing
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 12000);
+        }
+
+        createOrbitingParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle orbiting';
+
+            const colors = ['cosmic-purple', 'cosmic-cyan', 'cosmic-pink'];
+            const sizes = ['nano', 'small', 'medium'];
+
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const size = sizes[Math.floor(Math.random() * sizes.length)];
+
+            particle.classList.add(color, size);
+
+            // Position for orbital motion
+            const centerX = window.innerWidth * (0.2 + Math.random() * 0.6);
+            const centerY = window.innerHeight * (0.3 + Math.random() * 0.4);
+            
+            particle.style.left = centerX + 'px';
+            particle.style.top = centerY + 'px';
+            particle.style.position = 'fixed';
+
+            // Add slight randomization to orbit
+            particle.style.animationDelay = Math.random() * 10 + 's';
+
+            this.container.appendChild(particle);
+
+            // Remove after orbital cycle
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 25000);
+        }
+    }
+
+    // Mouse trail effect
+    class MouseTrail {
+        constructor() {
+            this.dots = [];
+            this.maxDots = 12;
+            this.init();
+        }
+
+        init() {
+            // Create trail dots
+            for (let i = 0; i < this.maxDots; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'mouse-trail';
+
+                // Add size variation
+                if (i < 4) dot.classList.add('large');
+                else if (i < 8) dot.classList.add('medium');
+                else dot.classList.add('small');
+
+                document.body.appendChild(dot);
+                this.dots.push({
+                    element: dot,
+                    x: 0,
+                    y: 0,
+                    targetX: 0,
+                    targetY: 0
+                });
+            }
+
+            this.bindEvents();
+            this.animate();
+        }
+
+        bindEvents() {
+            let mouseX = 0;
+            let mouseY = 0;
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            // Update target positions
+            setInterval(() => {
+                let targetX = mouseX;
+                let targetY = mouseY;
+
+                this.dots.forEach((dot, index) => {
+                    dot.targetX = targetX;
+                    dot.targetY = targetY;
+
+                    // Create delay effect
+                    if (index < this.dots.length - 1) {
+                        targetX = dot.x;
+                        targetY = dot.y;
+                    }
+                });
+            }, 16); // ~60fps
+        }
+
+        animate() {
+            this.dots.forEach((dot, index) => {
+                // Smooth interpolation
+                const speed = 0.15 - (index * 0.01);
+                dot.x += (dot.targetX - dot.x) * speed;
+                dot.y += (dot.targetY - dot.y) * speed;
+
+                // Apply position
+                dot.element.style.left = dot.x + 'px';
+                dot.element.style.top = dot.y + 'px';
+
+                // Fade effect based on distance from mouse
+                const distance = Math.sqrt(
+                    Math.pow(dot.targetX - dot.x, 2) +
+                    Math.pow(dot.targetY - dot.y, 2)
+                );
+                const opacity = Math.max(0.1, 1 - distance / 100);
+                dot.element.style.opacity = opacity;
+            });
+
+            requestAnimationFrame(() => this.animate());
+        }
+    }
+
+    // Initialize effects when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        // Only initialize on devices with mouse for performance
+        if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            new MouseTrail();
+            new CosmicParticleSystem();
+        }
+    });
+
+    /* Hover effects for better interactivity */
+    document.addEventListener('DOMContentLoaded', () => {
+        const sectionCards = document.querySelectorAll('.section-card');
+
+        sectionCards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                const title = card.querySelector('.section-title');
+                title.style.transform = 'translateY(-5px)';
+                title.style.transition = 'transform 0.3s ease';
+            });
+
+            card.addEventListener('mouseleave', () => {
+                const title = card.querySelector('.section-title');
+                title.style.transform = 'translateY(0)';
+            });
+
+            card.addEventListener('mousedown', () => {
+                card.style.transform = 'scale(0.98)';
+            });
+
+            card.addEventListener('mouseup', () => {
+                card.style.transform = 'scale(1.02)';
+            });
+        });
+    });
+
+    // Scroll indicator functionality
+    document.addEventListener('DOMContentLoaded', () => {
+        const portfolioPanel = document.querySelector('.portfolio-panel');
+        const scrollDots = document.querySelectorAll('.scroll-dot');
+        const sectionCards = document.querySelectorAll('.section-card');
+
+        if (!portfolioPanel || !scrollDots.length || !sectionCards.length) return;
+
+        // Handle scroll indicator clicks
+        scrollDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                const targetSection = sectionCards[index];
+                if (targetSection) {
+                    targetSection.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Update active dot based on scroll position
+        const updateActiveDot = () => {
+            const scrollTop = portfolioPanel.scrollTop;
+            const sectionHeight = portfolioPanel.clientHeight; // 100vh now
+            const currentSection = Math.round(scrollTop / sectionHeight);
+            
+            scrollDots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSection);
+            });
+        };
+
+        // Throttled scroll listener for better performance
+        let scrollTimeout;
+        portfolioPanel.addEventListener('scroll', () => {
+            if (scrollTimeout) clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(updateActiveDot, 50);
+        });
+    });
+
+    // Ultra Smooth Parallax Controller
+    class SmoothParallaxController {
+        constructor() {
+            this.portfolioPanel = document.querySelector('.portfolio-panel');
+            this.sectionCards = document.querySelectorAll('.section-card');
+            
+            if (!this.portfolioPanel || !this.sectionCards.length) return;
+            
+            // Check if device supports smooth parallax
+            this.supportsParallax = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+            
+            if (this.supportsParallax) {
+                this.init();
+            }
+        }
+
+        init() {
+            // Parallax state management
+            this.scrollTop = this.portfolioPanel.scrollTop;
+            this.targetScrollTop = this.scrollTop;
+            this.panelHeight = this.portfolioPanel.clientHeight;
+            this.isRunning = false;
+            
+            // Initialize section states
+            this.sectionStates = Array.from(this.sectionCards).map(() => ({
+                currentOffset: 0,
+                targetOffset: 0,
+                currentOpacity: 0.9,
+                targetOpacity: 0.9
+            }));
+
+            // Smooth scroll listener
+            this.portfolioPanel.addEventListener('scroll', () => {
+                this.targetScrollTop = this.portfolioPanel.scrollTop;
+                if (!this.isRunning) {
+                    this.isRunning = true;
+                    this.animate();
+                }
+            }, { passive: true });
+
+            // Initial setup
+            this.updateTargets();
+            this.animate();
+        }
+
+        // Smooth interpolation function
+        lerp(start, end, factor) {
+            return start + (end - start) * factor;
+        }
+
+        // Easing function for natural movement
+        easeOutQuart(t) {
+            return 1 - Math.pow(1 - t, 4);
+        }
+
+        updateTargets() {
+            const scrollTop = this.targetScrollTop;
+            const panelHeight = this.panelHeight;
+            
+            this.sectionCards.forEach((card, index) => {
+                const state = this.sectionStates[index];
+                const cardTop = index * panelHeight;
+                const cardBottom = cardTop + panelHeight;
+                const cardCenter = cardTop + panelHeight / 2;
+                
+                // Check if section is in extended viewport for smoother transitions
+                const extendedViewport = panelHeight * 0.3;
+                const isInViewport = scrollTop < (cardBottom + extendedViewport) && 
+                                   scrollTop > (cardTop - extendedViewport);
+                
+                if (isInViewport) {
+                    // Calculate smooth parallax offset
+                    const scrollCenter = scrollTop + panelHeight / 2;
+                    const distance = scrollCenter - cardCenter;
+                    
+                    // Multiple parallax speeds for layered effect
+                    const parallaxSpeed = 0.15; // Much slower for smoothness
+                    const maxOffset = panelHeight * 0.3; // Limit maximum offset
+                    
+                    state.targetOffset = Math.max(-maxOffset, 
+                        Math.min(maxOffset, distance * parallaxSpeed));
+                    
+                    // Smooth opacity calculation with easing
+                    const maxDistance = panelHeight * 0.8;
+                    const normalizedDistance = Math.abs(distance) / maxDistance;
+                    const easedDistance = this.easeOutQuart(Math.min(1, normalizedDistance));
+                    state.targetOpacity = Math.max(0.75, 1 - easedDistance * 0.25);
+                } else {
+                    // Smooth fade out for distant sections
+                    const distanceFromViewport = Math.min(
+                        Math.abs(scrollTop - cardBottom),
+                        Math.abs(cardTop - (scrollTop + panelHeight))
+                    );
+                    const fadeDistance = panelHeight * 0.5;
+                    const fadeFactor = Math.min(1, distanceFromViewport / fadeDistance);
+                    
+                    state.targetOffset = state.targetOffset * (1 - fadeFactor * 0.1);
+                    state.targetOpacity = Math.max(0.4, 0.9 - fadeFactor * 0.5);
+                }
+            });
+        }
+
+        animate() {
+            // Smooth scroll interpolation
+            this.scrollTop = this.lerp(this.scrollTop, this.targetScrollTop, 0.1);
+            
+            // Update targets based on smooth scroll position
+            this.updateTargets();
+            
+            // Animate each section
+            let hasChanges = false;
+            
+            this.sectionCards.forEach((card, index) => {
+                const state = this.sectionStates[index];
+                
+                // Smooth interpolation for offset and opacity
+                const lerpFactor = 0.08; // Lower = smoother but slower response
+                const newOffset = this.lerp(state.currentOffset, state.targetOffset, lerpFactor);
+                const newOpacity = this.lerp(state.currentOpacity, state.targetOpacity, lerpFactor * 0.5);
+                
+                // Only update if there's a meaningful change
+                const offsetDiff = Math.abs(newOffset - state.currentOffset);
+                const opacityDiff = Math.abs(newOpacity - state.currentOpacity);
+                
+                if (offsetDiff > 0.1 || opacityDiff > 0.005) {
+                    state.currentOffset = newOffset;
+                    state.currentOpacity = newOpacity;
+                    
+                    // Apply smooth transforms with 3D acceleration
+                    const transform = `translate3d(0, ${state.currentOffset}px, 0) scale(1.2)`;
+                    card.style.setProperty('--bg-transform', transform);
+                    card.style.setProperty('--section-opacity', state.currentOpacity.toFixed(3));
+                    
+                    hasChanges = true;
+                }
+            });
+            
+            // Continue animation if there are changes or user is still scrolling
+            const scrollDiff = Math.abs(this.scrollTop - this.targetScrollTop);
+            if (hasChanges || scrollDiff > 0.5) {
+                requestAnimationFrame(() => this.animate());
+            } else {
+                this.isRunning = false;
+            }
+        }
+
+        // Handle resize events
+        handleResize() {
+            this.panelHeight = this.portfolioPanel.clientHeight;
+            this.updateTargets();
+        }
+    }
+
+    // Page Navigation System
+    document.addEventListener('DOMContentLoaded', () => {
+        const parallaxController = new SmoothParallaxController();
+        const portfolioPanel = document.querySelector('.portfolio-panel');
+        const backButton = document.getElementById('backButton');
+        const scrollIndicators = document.querySelectorAll('.scroll-indicator-bottom');
+        const sectionCards = document.querySelectorAll('.section-card');
+        const scrollDots = document.querySelectorAll('.scroll-dot');
+        const infoPanel = document.querySelector('.info-panel');
+        
+        let isOnPage = false;
+        let currentPage = '';
+
+        // Page mapping for both left and right panels
+        const pageMap = {
+            'description-section': {
+                rightPage: 'aboutPage',
+                leftPanel: 'aboutLeftPanel'
+            },
+            'career-section': {
+                rightPage: 'careerPage',
+                leftPanel: 'careerLeftPanel'
+            },
+            'achievements-section': {
+                rightPage: 'achievementsPage',
+                leftPanel: 'achievementsLeftPanel'
+            },
+            'skills-section': {
+                rightPage: 'skillsPage',
+                leftPanel: 'skillsLeftPanel'
+            },
+            'blogs-section': {
+                rightPage: 'blogsPage',
+                leftPanel: 'blogsLeftPanel'
+            },
+            'projects-section': {
+                rightPage: 'projectsPage',
+                leftPanel: 'projectsLeftPanel'
+            }
+        };
+
+        // Navigate to page function
+        function navigateToPage(sectionType, pageConfig) {
+            if (isOnPage) return;
+            
+            isOnPage = true;
+            currentPage = pageConfig;
+            
+            // Hide all content pages
+            document.querySelectorAll('.content-page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Hide all left panel content
+            document.querySelectorAll('.left-panel-content').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Show target content page and left panel
+            const targetRightPage = document.getElementById(pageConfig.rightPage);
+            const targetLeftPanel = document.getElementById(pageConfig.leftPanel);
+            
+            if (targetRightPage && targetLeftPanel) {
+                // Add slight delay for smooth transition
+                setTimeout(() => {
+                    targetRightPage.classList.add('active');
+                    targetLeftPanel.classList.add('active');
+                }, 200);
+            }
+            
+            // Animate panels
+            portfolioPanel.classList.add('slide-out');
+            backButton.classList.add('visible');
+            
+            // Disable scroll snap during transition
+            portfolioPanel.style.scrollSnapType = 'none';
+            
+            // Hide info panel on mobile
+            if (window.innerWidth <= 768) {
+                infoPanel.style.transform = 'translateX(-100%)';
+            }
+        }
+
+        // Navigate back to portfolio function
+        function navigateBack() {
+            if (!isOnPage) return;
+            
+            isOnPage = false;
+            currentPage = '';
+            
+            // Animate panels back
+            portfolioPanel.classList.remove('slide-out');
+            backButton.classList.remove('visible');
+            
+            // Show main left panel immediately
+            document.querySelectorAll('.left-panel-content').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById('mainLeftPanel').classList.add('active');
+            
+            // Re-enable scroll snap
+            setTimeout(() => {
+                portfolioPanel.style.scrollSnapType = 'y mandatory';
+            }, 800);
+            
+            // Show info panel on mobile
+            if (window.innerWidth <= 768) {
+                infoPanel.style.transform = 'translateX(0)';
+            }
+            
+            // Hide all content pages after animation
+            setTimeout(() => {
+                document.querySelectorAll('.content-page').forEach(page => {
+                    page.classList.remove('active');
+                });
+            }, 800);
+        }
+
+        // Handle section clicks
+        sectionCards.forEach((card) => {
+            card.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                if (!isOnPage) {
+                    const sectionType = Array.from(card.classList).find(cls => cls.includes('-section'));
+                    if (sectionType && pageMap[sectionType]) {
+                        navigateToPage(sectionType, pageMap[sectionType]);
+                    }
+                }
+            });
+        });
+
+        // Handle back button
+        backButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigateBack();
+        });
+
+        // Handle scroll dots - only work when not on a page
+        scrollDots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                if (!isOnPage) {
+                    const targetSection = sectionCards[index];
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ 
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Handle scroll indicators - only work when not on a page
+        scrollIndicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (!isOnPage) {
+                    const nextSectionIndex = index + 1;
+                    const sectionHeight = portfolioPanel.clientHeight;
+                    const targetScrollTop = nextSectionIndex * sectionHeight;
+                    
+                    portfolioPanel.scrollTo({
+                        top: targetScrollTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+            
+            indicator.style.cursor = 'pointer';
+        });
+
+        // Handle escape key to close page
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOnPage) {
+                navigateBack();
+            }
+        });
+
+        // Handle window resize for responsive behavior
+        window.addEventListener('resize', () => {
+            if (parallaxController && parallaxController.handleResize) {
+                parallaxController.handleResize();
+            }
+            
+            // Handle mobile transitions
+            if (window.innerWidth <= 768) {
+                if (isOnPage) {
+                    infoPanel.style.transform = 'translateX(-100%)';
+                }
+            } else {
+                if (!isOnPage) {
+                    infoPanel.style.transform = 'translateX(0)';
+                }
+            }
+        });
+
+        // Prevent scrolling when on a page (optional)
+        portfolioPanel.addEventListener('scroll', () => {
+            if (isOnPage) {
+                // Could add logic to prevent scrolling when on a page
+            }
+        });
+    });
+
+    // Font Switcher System
+    document.addEventListener('DOMContentLoaded', () => {
+        const fontSwitcher = document.getElementById('fontSwitcher');
+        const currentFontDisplay = document.getElementById('currentFont');
+        const body = document.body;
+
+        // Available fonts
+        const fonts = [
+            { name: 'Shadows', class: 'font-shadows', displayName: 'Shadows' },
+            { name: 'Roboto', class: 'font-roboto', displayName: 'Roboto' },
+            { name: 'Montserrat', class: 'font-montserrat', displayName: 'Montserrat' },
+            { name: 'Ubuntu', class: 'font-ubuntu', displayName: 'Ubuntu' }
+        ];
+
+        let currentFontIndex = 0;
+
+        // Load saved font preference
+        const savedFont = localStorage.getItem('portfolioFont');
+        if (savedFont) {
+            const savedIndex = fonts.findIndex(font => font.class === savedFont);
+            if (savedIndex !== -1) {
+                currentFontIndex = savedIndex;
+            }
+        }
+
+        // Apply current font
+        function applyFont(index) {
+            // Remove all font classes
+            fonts.forEach(font => {
+                body.classList.remove(font.class);
+            });
+            
+            // Add current font class
+            body.classList.add(fonts[index].class);
+            
+            // Update display
+            currentFontDisplay.textContent = fonts[index].displayName;
+            
+            // Save preference
+            localStorage.setItem('portfolioFont', fonts[index].class);
+        }
+
+        // Initialize with saved or default font
+        applyFont(currentFontIndex);
+
+        // Handle font switcher click
+        fontSwitcher.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            // Cycle to next font
+            currentFontIndex = (currentFontIndex + 1) % fonts.length;
+            applyFont(currentFontIndex);
+            
+            // Add click animation
+            fontSwitcher.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                fontSwitcher.style.transform = '';
+            }, 150);
+        });
+    });
+</script>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nischay Sharma - Full Stack Developer | AI & 3D Web Specialist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@300;400;500;700&family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Font Variables */
+        :root {
+            --primary-font: 'Shadows Into Light', cursive;
+            --content-font: 'Shadows Into Light', cursive;
+        }
+
+        body {
+            font-family: var(--content-font);
+            height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Ensure all elements inherit the content font unless specifically overridden */
+        * {
+            font-family: inherit;
+        }
+
+        /* Force font change on all text elements */
+        body.font-shadows {
+            font-family: 'Shadows Into Light', cursive;
+        }
+
+        body.font-roboto {
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body.font-montserrat {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body.font-ubuntu {
+            font-family: 'Ubuntu', sans-serif;
+        }
+
+        /* Apply to common text elements specifically */
+        body.font-shadows * {
+            font-family: 'Shadows Into Light', cursive !important;
+        }
+
+        body.font-roboto * {
+            font-family: 'Roboto', sans-serif !important;
+        }
+
+        body.font-montserrat * {
+            font-family: 'Montserrat', sans-serif !important;
+        }
+
+        body.font-ubuntu * {
+            font-family: 'Ubuntu', sans-serif !important;
+        }
+        
+        /* Performance optimizations for smooth animations */
+        .section-card,
+        .section-card::before,
+        .section-card::after,
+        .particle,
+        .mouse-trail {
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-transform-style: preserve-3d;
+            transform-style: preserve-3d;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Content Pages for Each Section */
+        .content-page {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100vh;
+            background: linear-gradient(135deg, #0c0022 0%, #01364b 100%);
+            transform: translateX(100%);
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 60px 50px 50px;
+            color: white;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .content-page::-webkit-scrollbar {
+            display: none;
+        }
+
+        .content-page.active {
+            transform: translateX(0);
+        }
+
+        .content-page.active .page-header,
+        .content-page.active .page-content {
+            animation: pageContentFadeIn 0.6s ease-out 0.4s both;
+        }
+
+        @keyframes pageContentFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Back Button Styling */
+        .back-button {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            background: transparent;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #000000;
+            font-family: var(--content-font);
+            font-size: 16px;
+            font-weight: 400;
+            cursor: pointer;
+            z-index: 1001;
+            transform: translateX(-100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .back-button.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .back-button:hover {
+            background: rgba(0, 0, 0, 0.1);
+            transform: translateX(2px);
+            border-radius: 25px;
+        }
+
+        .back-button svg {
+            transition: transform 0.3s ease;
+        }
+
+        .back-button:hover svg {
+            transform: translateX(-3px);
+        }
+
+        .back-button svg {
+            color: #000000;
+        }
+
+        /* Font Switcher Button */
+        .font-switcher {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 20px;
+            color: white;
+            font-family: var(--content-font);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            z-index: 1002;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .font-switcher:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .font-switcher::before {
+            content: '\1F5A8';
+            font-size: 16px;
+        }
+
+        .font-name {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Page Content Styling - Same as before but organized per page */
+        .page-header {
+            margin-bottom: 50px;
+            text-align: left;
+        }
+
+        .page-title {
+            font-family: var(--content-font);
+            font-size: 4rem;
+            font-weight: 400;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffffff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .page-subtitle {
+            font-family: var(--content-font);
+            font-size: 1.3rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .page-content {
+            font-family: var(--content-font);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        .page-content h3 {
+            font-family: var(--content-font);
+            font-size: 2.2rem;
+            margin: 40px 0 25px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .page-content p {
+            margin-bottom: 25px;
+        }
+
+        .info-panel {
+            width: 50%;
+            background-color: #FFFFFF;
+            padding: 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 998;
+        }
+
+        /* Left Panel Content Sections */
+        .left-panel-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .left-panel-content.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 1;
+            animation: leftContentFadeIn 0.6s ease-out;
+        }
+
+        @keyframes leftContentFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Left panel specific styling */
+        .left-panel-title {
+            font-family: var(--content-font);
+            font-size: 3.5rem;
+            font-weight: 400;
+            color: #111111;
+            line-height: 1.1;
+            margin-bottom: 30px;
+        }
+
+        .left-panel-subtitle {
+            font-family: var(--content-font);
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #666666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .left-panel-description {
+            font-family: var(--content-font);
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: #666666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .left-panel-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-label {
+            font-family: var(--content-font);
+            font-size: 1rem;
+            color: #666666;
+        }
+
+        .stat-value {
+            font-family: var(--content-font);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #111111;
+        }
+
+        .left-panel-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #000000;
+            background-color: transparent;
+            color: #000000;
+            padding: 12px 24px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: fit-content;
+            font-family: var(--content-font);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .left-panel-cta:hover {
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+
+        .main-heading {
+            font-family: var(--content-font);
+            font-size: 4rem;
+            font-weight: 400;
+            color: #111111;
+            line-height: 1.1;
+            margin-bottom: 40px;
+        }
+
+        /* Ensure main panel content aligns with new left panels */
+        #mainLeftPanel {
+            height: 100%;
+        }
+
+        .intro-text {
+            font-family: var(--content-font);
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: #666666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+
+        .social-link {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666666;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .social-link:hover {
+            color: #111111;
+        }
+
+        .resume-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #000000;
+            background-color: transparent;
+            color: #000000;
+            padding: 12px 24px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: fit-content;
+            font-family: var(--content-font);
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .resume-button:hover {
+            background-color: #000000;
+            color: #FFFFFF;
+        }
+
+        .portfolio-panel {
+            width: 50%;
+            margin-left: 50%;
+            background-color: #f8f9fa;
+            padding: 0;
+            overflow-y: scroll;
+            position: relative;
+            height: 100vh;
+            scroll-behavior: smooth;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+            scroll-snap-type: y mandatory;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .portfolio-panel.slide-out {
+            transform: translateX(-100%);
+        }
+
+        .portfolio-panel::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scroll-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .scroll-dot.active {
+            background-color: rgba(255, 255, 255, 0.9);
+            transform: scale(1.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .scroll-dot::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .scroll-dot:hover::before {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .section-card {
+            position: relative;
+            height: 100vh;
+            cursor: pointer;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: scroll;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            scroll-snap-align: start;
+            will-change: transform;
+        }
+
+        .section-card::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -20%;
+            right: -20%;
+            bottom: -20%;
+            background-image: inherit;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            will-change: transform;
+            z-index: -2;
+            transform: var(--bg-transform, translate3d(0, 0, 0) scale(1.2));
+            backface-visibility: hidden;
+            perspective: 1000px;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+
+        .section-card:hover::before {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .section-card:hover {
+            transform: scale(1.02) translateZ(0);
+            --section-opacity: 1 !important;
+            transition: transform 0.3s ease;
+        }
+
+        /* Ultra Smooth Parallax Enhancement */
+        .section-card {
+            opacity: var(--section-opacity, 0.9);
+            transform: translateZ(0); /* Force hardware acceleration */
+            backface-visibility: hidden;
+            perspective: 1000px;
+        }
+
+        .section-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: var(--content-font);
+            font-size: 16px;
+            font-weight: 400;
+            z-index: 10;
+        }
+
+        .section-title {
+            color: #FFFFFF;
+            font-family: var(--content-font);
+            font-size: 3rem;
+            font-weight: 400;
+            text-align: center;
+            z-index: 5;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Scroll Down Indicator */
+        .scroll-indicator-bottom {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .scroll-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-family: var(--content-font);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .scroll-arrow {
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 12px solid rgba(255, 255, 255, 0.8);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .scroll-arrow::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -6px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 10px solid rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        /* Hide scroll indicator on last section */
+        .section-card:last-child .scroll-indicator-bottom {
+            display: none;
+        }
+
+        /* Interactive scroll indicator */
+        .scroll-indicator-bottom:hover {
+            transform: translateX(-50%) translateY(-5px);
+            transition: transform 0.3s ease;
+        }
+
+        .scroll-indicator-bottom:hover .scroll-arrow {
+            border-top-color: rgba(255, 255, 255, 1);
+            transition: border-top-color 0.3s ease;
+        }
+
+        .scroll-indicator-bottom:hover .scroll-text {
+            color: rgba(255, 255, 255, 1);
+            transition: color 0.3s ease;
+        }
+
+        /* Content Sections Styling */
+        .content-section {
+            display: none;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .content-header {
+            margin-bottom: 40px;
+        }
+
+        .content-title {
+            font-family: var(--content-font);
+            font-size: 3.5rem;
+            font-weight: 400;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ffffff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .content-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .content-body {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        .content-body h3 {
+            font-family: var(--content-font);
+            font-size: 2rem;
+            margin: 30px 0 20px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .content-body p {
+            margin-bottom: 20px;
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .skill-item {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+            font-family: var(--content-font);
+        }
+
+        .skill-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .achievement-item {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            font-family: var(--content-font);
+        }
+
+        .achievement-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .achievement-title {
+            font-family: var(--content-font);
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Individual section parallax backgrounds */
+        .description-section::after {
+            background-image: url('about.png');
+        }
+        
+        .description-section::before {
+            background: linear-gradient(135deg, rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.6));
+        }
+
+        .career-section::after {
+            background-image: url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+        }
+        
+        .career-section::before {
+            background: linear-gradient(135deg, rgba(52, 73, 94, 0.8), rgba(44, 62, 80, 0.6));
+        }
+
+        .achievements-section::after {
+            background-image: url('https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+        }
+        
+        .achievements-section::before {
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.8), rgba(39, 174, 96, 0.6));
+        }
+
+        .skills-section::after {
+            background-image: url('https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+        }
+        
+        .skills-section::before {
+            background: linear-gradient(135deg, rgba(155, 89, 182, 0.8), rgba(155, 89, 182, 0.6));
+        }
+
+        .blogs-section::after {
+            background-image: url('https://images.unsplash.com/photo-1455390582262-044cdead277a?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+        }
+        
+        .blogs-section::before {
+            background: linear-gradient(135deg, rgba(230, 126, 34, 0.8), rgba(230, 126, 34, 0.6));
+        }
+
+        .projects-section::after {
+            background-image: url('https://images.unsplash.com/photo-1498050108023-c5249f4df085?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80');
+        }
+        
+        .projects-section::before {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.8), rgba(231, 76, 60, 0.6));
+        }
+
+        @media (max-width: 768px) {
+            body {
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .info-panel {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 60px 30px;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .portfolio-panel {
+                width: 100%;
+                margin-left: 0;
+                padding: 0;
+                min-height: auto;
+            }
+
+            .section-card {
+                height: 100vh;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .scroll-indicator-bottom {
+                bottom: 20px;
+                gap: 8px;
+            }
+
+            .scroll-text {
+                font-size: 12px;
+                letter-spacing: 1px;
+            }
+
+            .scroll-arrow {
+                border-left: 6px solid transparent;
+                border-right: 6px solid transparent;
+                border-top: 10px solid rgba(255, 255, 255, 0.8);
+            }
+
+            .scroll-indicator {
+                right: 15px;
+                gap: 8px;
+            }
+
+            .scroll-dot {
+                width: 6px;
+                height: 6px;
+            }
+
+            /* Hide scroll indicator on mobile */
+            .scroll-indicator {
+                display: none;
+            }
+
+            /* Disable parallax on mobile for performance */
+            .section-card::after {
+                transform: none !important;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-attachment: scroll;
+            }
+            
+            .portfolio-panel {
+                scroll-snap-type: none;
+            }
+            
+            /* Adjust scroll indicator on mobile */
+            .scroll-indicator-bottom {
+                bottom: 15px;
+                gap: 6px;
+            }
+            
+            .scroll-text {
+                font-size: 11px;
+                letter-spacing: 0.5px;
+            }
+
+            /* Mobile responsive for page transitions */
+            .content-page {
+                width: 100%;
+                padding: 50px 20px 20px;
+            }
+
+            .info-panel {
+                transform: translateX(-100%) !important;
+            }
+
+            /* Mobile left panel adjustments */
+            .left-panel-title {
+                font-size: 2.5rem;
+            }
+
+            .left-panel-subtitle {
+                font-size: 1rem;
+            }
+
+            .left-panel-description {
+                font-size: 1rem;
+            }
+
+            .left-panel-stats {
+                gap: 12px;
+            }
+
+            .stat-item {
+                padding: 10px 0;
+            }
+
+            .stat-label,
+            .stat-value {
+                font-size: 0.9rem;
+            }
+
+            .left-panel-cta {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+
+            /* Mobile font switcher */
+            .font-switcher {
+                bottom: 20px;
+                left: 20px;
+                padding: 10px 16px;
+                font-size: 12px;
+            }
+
+            .font-switcher::before {
+                font-size: 14px;
+            }
+
+            .font-name {
+                font-size: 11px;
+            }
+
+            .back-button {
+                top: 20px;
+                left: 20px;
+                padding: 10px 20px;
+                font-size: 14px;
+                gap: 8px;
+            }
+
+            .page-title {
+                font-size: 2.5rem;
+            }
+
+            .page-subtitle {
+                font-size: 1rem;
+            }
+
+            .page-content {
+                font-size: 1rem;
+            }
+
+            .page-content h3 {
+                font-size: 1.8rem;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+            }
+
+            .skill-item {
+                padding: 15px;
+            }
+
+            .achievement-item {
+                padding: 20px;
+                margin-bottom: 15px;
+            }
+
+            .achievement-title {
+                font-size: 1.1rem;
+            }
+
+            .section-number {
+                top: 15px;
+                right: 15px;
+                font-size: 12px;
+            }
+
+            .main-heading {
+                font-size: 3rem;
+                text-align: center;
+                margin-bottom: 30px;
+            }
+
+            .intro-text {
+                text-align: center;
+                margin-bottom: 30px;
+                font-size: 1rem;
+            }
+
+            .social-links {
+                justify-content: center;
+                margin-bottom: 30px;
+            }
+
+            .resume-button {
+                align-self: center;
+                margin: 0 auto;
+                display: flex;
+            }
+        }
+
+        /* Cosmic Particle background container */
+        .particle-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            background: 
+                radial-gradient(ellipse at top, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom left, rgba(155, 89, 182, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(52, 211, 153, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at center, rgba(236, 72, 153, 0.05) 0%, transparent 60%);
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* Cosmic Particle Types */
+        .particle.cosmic-blue {
+            background: radial-gradient(circle, 
+                rgba(102, 126, 234, 1) 0%, 
+                rgba(102, 126, 234, 0.8) 30%, 
+                rgba(102, 126, 234, 0.3) 70%, 
+                transparent 100%);
+            box-shadow: 
+                0 0 20px rgba(102, 126, 234, 0.6),
+                0 0 40px rgba(102, 126, 234, 0.4),
+                0 0 80px rgba(102, 126, 234, 0.2);
+            color: rgba(102, 126, 234, 1);
+        }
+
+        .particle.cosmic-purple {
+            background: radial-gradient(circle, 
+                rgba(155, 89, 182, 1) 0%, 
+                rgba(155, 89, 182, 0.8) 30%, 
+                rgba(155, 89, 182, 0.3) 70%, 
+                transparent 100%);
+            box-shadow: 
+                0 0 25px rgba(155, 89, 182, 0.7),
+                0 0 50px rgba(155, 89, 182, 0.4),
+                0 0 100px rgba(155, 89, 182, 0.2);
+            color: rgba(155, 89, 182, 1);
+        }
+
+        .particle.cosmic-cyan {
+            background: radial-gradient(circle, 
+                rgba(52, 211, 153, 1) 0%, 
+                rgba(52, 211, 153, 0.8) 30%, 
+                rgba(52, 211, 153, 0.3) 70%, 
+                transparent 100%);
+            box-shadow: 
+                0 0 30px rgba(52, 211, 153, 0.8),
+                0 0 60px rgba(52, 211, 153, 0.5),
+                0 0 120px rgba(52, 211, 153, 0.3);
+            color: rgba(52, 211, 153, 1);
+        }
+
+        .particle.cosmic-pink {
+            background: radial-gradient(circle, 
+                rgba(236, 72, 153, 1) 0%, 
+                rgba(236, 72, 153, 0.8) 30%, 
+                rgba(236, 72, 153, 0.3) 70%, 
+                transparent 100%);
+            box-shadow: 
+                0 0 25px rgba(236, 72, 153, 0.7),
+                0 0 50px rgba(236, 72, 153, 0.4),
+                0 0 100px rgba(236, 72, 153, 0.2);
+            color: rgba(236, 72, 153, 1);
+        }
+
+        .particle.cosmic-gold {
+            background: radial-gradient(circle, 
+                rgba(251, 191, 36, 1) 0%, 
+                rgba(251, 191, 36, 0.8) 30%, 
+                rgba(251, 191, 36, 0.3) 70%, 
+                transparent 100%);
+            box-shadow: 
+                0 0 20px rgba(251, 191, 36, 0.8),
+                0 0 40px rgba(251, 191, 36, 0.5),
+                0 0 80px rgba(251, 191, 36, 0.3);
+            color: rgba(251, 191, 36, 1);
+        }
+
+        /* Cosmic Wavy Particle Animations */
+        @keyframes cosmic-wave-1 {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg) scale(0.5);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            25% {
+                transform: translateY(75vh) translateX(100px) rotate(90deg) scale(0.8);
+            }
+            50% {
+                transform: translateY(50vh) translateX(-50px) rotate(180deg) scale(1.2);
+                opacity: 1;
+            }
+            75% {
+                transform: translateY(25vh) translateX(150px) rotate(270deg) scale(0.9);
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-10vh) translateX(-100px) rotate(360deg) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        @keyframes cosmic-wave-2 {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg) scale(0.3);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.9;
+            }
+            30% {
+                transform: translateY(70vh) translateX(-120px) rotate(-90deg) scale(0.7);
+            }
+            50% {
+                transform: translateY(50vh) translateX(80px) rotate(-180deg) scale(1.5);
+                opacity: 1;
+            }
+            70% {
+                transform: translateY(30vh) translateX(-200px) rotate(-270deg) scale(1.1);
+            }
+            85% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-5vh) translateX(150px) rotate(-360deg) scale(0.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes cosmic-wave-3 {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg) scale(0.4);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.7;
+                transform: translateY(80vh) translateX(200px) rotate(60deg) scale(0.6);
+            }
+            40% {
+                transform: translateY(60vh) translateX(-100px) rotate(120deg) scale(1.3);
+            }
+            60% {
+                transform: translateY(40vh) translateX(250px) rotate(240deg) scale(1.0);
+                opacity: 1;
+            }
+            80% {
+                transform: translateY(20vh) translateX(-150px) rotate(300deg) scale(0.8);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-15vh) translateX(100px) rotate(420deg) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+        @keyframes cosmic-pulse {
+            0%, 100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 0.6;
+                box-shadow: 0 0 20px currentColor;
+            }
+            50% {
+                transform: scale(1.5) rotate(180deg);
+                opacity: 1;
+                box-shadow: 0 0 40px currentColor;
+            }
+        }
+
+        @keyframes cosmic-orbit {
+            0% {
+                transform: translateY(50vh) translateX(0) rotate(0deg);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translateY(40vh) translateX(100px) rotate(90deg);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(60vh) translateX(0) rotate(180deg);
+                opacity: 1;
+            }
+            75% {
+                transform: translateY(40vh) translateX(-100px) rotate(270deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(50vh) translateX(0) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        /* Cosmic Particle Sizes */
+        .particle.nano {
+            width: 2px;
+            height: 2px;
+            animation-duration: 15s;
+        }
+
+        .particle.small {
+            width: 6px;
+            height: 6px;
+            animation-duration: 18s;
+        }
+
+        .particle.medium {
+            width: 10px;
+            height: 10px;
+            animation-duration: 22s;
+        }
+
+        .particle.large {
+            width: 16px;
+            height: 16px;
+            animation-duration: 25s;
+        }
+
+        .particle.massive {
+            width: 24px;
+            height: 24px;
+            animation-duration: 30s;
+        }
+
+        /* Special cosmic effects */
+        .particle.pulsing {
+            animation: cosmic-pulse 4s ease-in-out infinite;
+        }
+
+        .particle.orbiting {
+            animation: cosmic-orbit 20s linear infinite;
+        }
+
+        /* Reduce particles on mobile for performance */
+        @media (max-width: 768px) {
+            .particle-background {
+                opacity: 0.6;
+            }
+            
+            .particle.massive,
+            .particle.large {
+                display: none;
+            }
+            
+            .particle {
+                animation-duration: 12s !important;
+            }
+        }
+
+        .mouse-trail {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            transition: all 0.1s ease;
+            background: radial-gradient(circle, 
+                rgba(102, 126, 234, 0.9) 0%, 
+                rgba(155, 89, 182, 0.7) 50%, 
+                rgba(52, 211, 153, 0.5) 100%);
+            box-shadow: 
+                0 0 25px rgba(102, 126, 234, 0.6),
+                0 0 50px rgba(155, 89, 182, 0.4),
+                0 0 100px rgba(52, 211, 153, 0.2);
+        }
+
+        .mouse-trail::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Mouse trail size variations */
+        .mouse-trail.small {
+            width: 6px;
+            height: 6px;
+            opacity: 0.7;
+        }
+
+        .mouse-trail.medium {
+            width: 8px;
+            height: 8px;
+            opacity: 0.5;
+        }
+
+        .mouse-trail.large {
+            width: 12px;
+            height: 12px;
+            opacity: 0.9;
+        }
+
+        /* Hide trail on touch devices */
+        @media (hover: none) and (pointer: coarse) {
+            .mouse-trail {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Particle Background -->
+    <div class="particle-background" id="particleBackground"></div>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator" id="scrollIndicator">
+        <div class="scroll-dot active" data-section="0"></div>
+        <div class="scroll-dot" data-section="1"></div>
+        <div class="scroll-dot" data-section="2"></div>
+        <div class="scroll-dot" data-section="3"></div>
+        <div class="scroll-dot" data-section="4"></div>
+        <div class="scroll-dot" data-section="5"></div>
+    </div>
+
+    <div class="container">
+        <!-- Back Button -->
+        <button class="back-button" id="backButton">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+            </svg>
+            <span>Back</span>
+        </button>
+
+        <!-- Font Switcher Button -->
+        <button class="font-switcher" id="fontSwitcher">
+            <span class="font-name" id="currentFont">Shadows</span>
+        </button>
+        <!-- Dynamic Info Panel -->
+        <div class="info-panel">
+            <!-- Main Portfolio Left Panel -->
+            <div class="left-panel-content active" id="mainLeftPanel">
+            <h1 class="main-heading">Create.<br>Think.<br>Innovate.</h1>
+
+            <p class="intro-text">
+                    Hi! I'm Nischay Sharma, a Full Stack Developer with 4+ years of experience building AI-powered learning ecosystems, immersive 3D experiences, and scalable web applications.
+            </p>
+
+            <div class="social-links">
+                <a href="https://github.com/nishuns" class="social-link" title="GitHub">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    </svg>
+                </a>
+                <a href="https://www.linkedin.com/in/nischay-sharma-19a6531b1" class="social-link" title="LinkedIn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    </svg>
+                </a>
+                <a href="mailto:sharmanischay23@gmail.com" class="social-link" title="Email">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M0 3v18h24v-18h-24zm21.518 2l-9.518 7.713-9.518-7.713h19.036zm-19.518 14v-11.817l10 8.104 10-8.104v11.817h-20z" />
+                    </svg>
+                </a>
+                <a href="https://taught-code.com" class="social-link" title="Blog">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M6.2 2h11.6c1.3 0 2.2.9 2.2 2.2v15.6c0 1.3-.9 2.2-2.2 2.2H6.2c-1.3 0-2.2-.9-2.2-2.2V4.2C4 2.9 4.9 2 6.2 2zm10.4 16.5h1.5v-13h-1.5v13zm-2.5 0h1.5v-13h-1.5v13zm-2.5 0h1.5v-13h-1.5v13zm-2.5 0h1.5v-13h-1.5v13zm-2.5 0h1.5v-13h-1.5v13z" />
+                    </svg>
+                </a>
+            </div>
+
+            <a href="mailto:sharmanischay23@gmail.com" class="resume-button">
+                📄 View Resume
+            </a>
+            </div>
+
+            <!-- Career Left Panel -->
+            <div class="left-panel-content" id="careerLeftPanel">
+                <h1 class="left-panel-title">Career<br>Journey</h1>
+                <p class="left-panel-subtitle">Professional Experience Timeline</p>
+                <p class="left-panel-description">
+                    A comprehensive overview of my professional growth from intern to senior developer across multiple companies and platforms.
+                </p>
+                <div class="left-panel-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Current Role</span>
+                        <span class="stat-value">Full Stack Developer</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Company</span>
+                        <span class="stat-value">Edvanta Tech</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Duration</span>
+                        <span class="stat-value">3 yrs 9 mos</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">LinkedIn Writing</span>
+                        <span class="stat-value">AWS Tutorials</span>
+                    </div>
+                </div>
+                <a href="https://www.linkedin.com/in/nischay-sharma-19a6531b1" class="left-panel-cta" target="_blank">
+                    💼 LinkedIn Profile
+                </a>
+            </div>
+
+            <!-- About Left Panel -->
+            <div class="left-panel-content" id="aboutLeftPanel">
+                <h1 class="left-panel-title">About<br>Nischay</h1>
+                <p class="left-panel-subtitle">Full Stack Developer</p>
+                <p class="left-panel-description">
+                    Specializing in AI-integrated learning platforms, 3D web experiences, and scalable enterprise solutions.
+                </p>
+                <div class="left-panel-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Experience</span>
+                        <span class="stat-value">4+ Years</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Phone</span>
+                        <span class="stat-value">+91 86381 86882</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Specialization</span>
+                        <span class="stat-value">AI & 3D Web</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Location</span>
+                        <span class="stat-value">Noida, India</span>
+                    </div>
+                </div>
+                <a href="mailto:sharmanischay23@gmail.com" class="left-panel-cta">
+                    📧 sharmanischay23@gmail.com
+                </a>
+            </div>
+
+            <!-- Achievements Left Panel -->
+            <div class="left-panel-content" id="achievementsLeftPanel">
+                <h1 class="left-panel-title">Key<br>Achievements</h1>
+                <p class="left-panel-subtitle">Professional Milestones & Recognition</p>
+                <p class="left-panel-description">
+                    Highlighting major accomplishments in AI integration, education technology, and technical leadership.
+                </p>
+                <div class="left-panel-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">🎓 AI LMS</span>
+                        <span class="stat-value">Indian Navy</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📝 Articles</span>
+                        <span class="stat-value">2,000+ Reads</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🌐 Blog</span>
+                        <span class="stat-value">taught-code.com</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">💼 Delivery</span>
+                        <span class="stat-value">On Time</span>
+                    </div>
+                </div>
+                <a href="https://taught-code.com" class="left-panel-cta" target="_blank">
+                    🌐 Visit Blog
+                </a>
+            </div>
+
+            <!-- Skills Left Panel -->
+            <div class="left-panel-content" id="skillsLeftPanel">
+                <h1 class="left-panel-title">Tech<br>Stack</h1>
+                <p class="left-panel-subtitle">Comprehensive Technology Expertise</p>
+                <p class="left-panel-description">
+                    Full-stack development with specialization in AI integration, 3D graphics, and cloud infrastructure.
+                </p>
+                <div class="left-panel-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Languages</span>
+                        <span class="stat-value">JS, TS, Python, C++</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Frontend</span>
+                        <span class="stat-value">React, Vue, Svelte</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">3D Graphics</span>
+                        <span class="stat-value">Three.js, R3F, WebGL</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">AI APIs</span>
+                        <span class="stat-value">OpenAI, Gemini, Claude</span>
+                    </div>
+                </div>
+                <a href="https://github.com/nishuns" class="left-panel-cta" target="_blank">
+                    👨‍💻 GitHub Profile
+                </a>
+            </div>
+
+            <!-- Blogs Left Panel -->
+            <div class="left-panel-content" id="blogsLeftPanel">
+                <h1 class="left-panel-title">Taught<br>Code</h1>
+                <p class="left-panel-subtitle">Technical Writing & Knowledge Sharing</p>
+                <p class="left-panel-description">
+                    Self-hosted tech blog with Docker and AWS optimization articles, reaching over 2,000 readers.
+                </p>
+                <div class="left-panel-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">📝 Topics</span>
+                        <span class="stat-value">Docker, AWS, AI</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📊 Readership</span>
+                        <span class="stat-value">2,000+ Reads</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🌐 Platform</span>
+                        <span class="stat-value">Self-Hosted</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">📚 Also On</span>
+                        <span class="stat-value">Medium</span>
+                    </div>
+                </div>
+                <a href="https://taught-code.com" class="left-panel-cta" target="_blank">
+                    📖 Read Articles
+                </a>
+            </div>
+
+            <!-- Projects Left Panel -->
+            <div class="left-panel-content" id="projectsLeftPanel">
+                <h1 class="left-panel-title">Project<br>Portfolio</h1>
+                <p class="left-panel-subtitle">Enterprise & Professional Work</p>
+                <p class="left-panel-description">
+                    Flagship projects including AI-powered LMS for Indian Navy and scalable enterprise solutions.
+                </p>
+                <div class="left-panel-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">🎓 ThoughtJumper</span>
+                        <span class="stat-value">AI LMS</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🤖 AI Systems</span>
+                        <span class="stat-value">Multi-Model</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">💳 Payments</span>
+                        <span class="stat-value">Stripe Global</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">🔧 Delivery</span>
+                        <span class="stat-value">On-Time</span>
+                    </div>
+                </div>
+                <a href="mailto:sharmanischay23@gmail.com" class="left-panel-cta">
+                    💼 Hire Me
+                </a>
+            </div>
+        </div>
+
+        <!-- Portfolio Panel -->
+        <div class="portfolio-panel">
+            <!-- Description Section -->
+            <a href="#description" class="section-card description-section">
+                <div class="section-number">01</div>
+                <h2 class="section-title">About Me</h2>
+                <div class="scroll-indicator-bottom">
+                    <div class="scroll-text">Scroll Down</div>
+                    <div class="scroll-arrow"></div>
+                </div>
+            </a>
+
+            <!-- Career Section -->
+            <a href="#career" class="section-card career-section">
+                <div class="section-number">02</div>
+                <h2 class="section-title">Career</h2>
+                <div class="scroll-indicator-bottom">
+                    <div class="scroll-text">Scroll Down</div>
+                    <div class="scroll-arrow"></div>
+                </div>
+            </a>
+
+            <!-- Achievements Section -->
+            <a href="#achievements" class="section-card achievements-section">
+                <div class="section-number">03</div>
+                <h2 class="section-title">Achievements</h2>
+                <div class="scroll-indicator-bottom">
+                    <div class="scroll-text">Scroll Down</div>
+                    <div class="scroll-arrow"></div>
+                </div>
+            </a>
+
+            <!-- Skills Section -->
+            <a href="#skills" class="section-card skills-section">
+                <div class="section-number">04</div>
+                <h2 class="section-title">Skills</h2>
+                <div class="scroll-indicator-bottom">
+                    <div class="scroll-text">Scroll Down</div>
+                    <div class="scroll-arrow"></div>
+                </div>
+            </a>
+
+            <!-- Blogs Section -->
+            <a href="https://taught-code.com" class="section-card blogs-section">
+                <div class="section-number">05</div>
+                <h2 class="section-title">Blogs</h2>
+                <div class="scroll-indicator-bottom">
+                    <div class="scroll-text">Scroll Down</div>
+                    <div class="scroll-arrow"></div>
+                </div>
+            </a>
+
+            <!-- Projects Section -->
+            <a href="#projects" class="section-card projects-section">
+                <div class="section-number">06</div>
+                <h2 class="section-title">Projects</h2>
+            </a>
+        </div>
+
+        <!-- About Me Page -->
+        <div class="content-page" id="aboutPage">
+            <div class="page-header">
+                <h1 class="page-title">About Me</h1>
+                <p class="page-subtitle">Full Stack Developer</p>
+            </div>
+            <div class="page-content">
+                <p>Hi! I'm Nischay Sharma, a passionate Full Stack Developer with 4+ years of experience building AI-powered learning ecosystems, immersive 3D experiences, and scalable web applications. I specialize in integrating cutting-edge AI technologies with modern web development to create innovative educational and enterprise solutions.</p>
+                
+                <h3>Contact Information</h3>
+                <p><strong>Phone:</strong> +91 86381 86882<br>
+                <strong>Email:</strong> <a href="mailto:sharmanischay23@gmail.com" style="color: #fff; text-decoration: underline;">sharmanischay23@gmail.com</a><br>
+                <strong>Location:</strong> Noida, India</p>
+                
+                <h3>Professional Focus</h3>
+                <p>Currently working at Edvanta Technologies, where I lead the development of AI-enhanced learning management systems. My work includes integrating Moodle with custom AI platforms, building 3D learning environments with intelligent NPCs, and creating scalable backend infrastructures that power educational technology solutions.</p>
+                
+                <h3>Core Competencies</h3>
+                <p><strong>AI Integration:</strong> OpenAI, Gemini, Anthropic APIs with dynamic prompt systems<br>
+                <strong>3D Development:</strong> Three.js, React Three Fiber, WebGL with physics engines<br>
+                <strong>Full Stack:</strong> React, Node.js, Python, with cloud deployment expertise<br>
+                <strong>Education Tech:</strong> LMS development, interactive learning experiences</p>
+                
+                <h3>Beyond Code</h3>
+                <p>I'm passionate about knowledge sharing through my self-hosted blog <a href="https://taught-code.com" target="_blank" style="color: #fff; text-decoration: underline;">taught-code.com</a>, where I write about Docker, AWS optimization, and modern web development. I also organize technology webinars and have co-authored a light novel using AI-assisted creative writing.</p>
+            </div>
+        </div>
+
+        <!-- Career Page -->
+        <div class="content-page" id="careerPage">
+            <div class="page-header">
+                <h1 class="page-title">Professional Career</h1>
+                <p class="page-subtitle">Experience Timeline & Growth</p>
+            </div>
+            <div class="page-content">
+                <h3>Current Position</h3>
+                <div class="achievement-item">
+                    <div class="achievement-title">🚀 Full Stack Developer - Edvanta Technologies</div>
+                    <p><strong>January 2022 – Present (3 yrs 9 mos)</strong> | <em>Noida, Uttar Pradesh, India (Hybrid)</em><br><br>
+                    Leading development of AI-enhanced learning management systems including ThoughtJumper platform integration with Moodle for the Indian Navy. Built core AI authentication systems, advanced prompt library systems, and 3D learning environments with intelligent NPCs for immersive military education.</p>
+                </div>
+                
+                <h3>Previous Experience</h3>
+                <div class="achievement-item">
+                    <div class="achievement-title">💼 Freelance Developer - BrillBox Technology</div>
+                    <p><strong>October 2021 – May 2022 (8 mos)</strong> | <em>Remote</em><br><br>
+                    Full-time freelance development focusing on scalable web applications and custom software solutions for various clients.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🎓 Question Solving Expert - Chegg Inc.</div>
+                    <p><strong>July 2021 – January 2022 (7 mos)</strong> | <em>Remote (Part-time)</em><br><br>
+                    Provided expert-level solutions and explanations for complex programming and computer science questions, helping students understand advanced concepts in web development, algorithms, and software engineering.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">👨‍💻 Full Stack Developer - AppAvengers</div>
+                    <p><strong>July 2021 – October 2021 (4 mos)</strong> | <em>Remote</em><br><br>
+                    Built dynamic web applications using Node.js, Express.js, and EJS templating with MongoDB. Developed frontend features with Vue.js, integrated third-party APIs, implemented OAuth authentication systems, and automated deployment workflows with GitHub Actions.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">📚 Intern - AppAvengers</div>
+                    <p><strong>October 2020 – July 2021 (10 mos)</strong> | <em>Remote</em><br><br>
+                    Started my professional journey as an intern, learning full-stack development fundamentals, working on real client projects, and gaining hands-on experience with modern web technologies and development workflows.</p>
+                </div>
+                
+                <h3>LinkedIn Technical Writing</h3>
+                <div class="achievement-item">
+                    <div class="achievement-title">✍️ AWS & Development Tutorials</div>
+                    <p>Actively publish technical articles on LinkedIn including comprehensive guides on <a href="https://www.linkedin.com/pulse/beginners-guide-hosting-nodejs-express-application-aws-nischay-sharma-tkptc/" target="_blank" style="color: #fff; text-decoration: underline;">"Beginner's Guide: Hosting a Node.js Express Application on AWS EC2 with Apache"</a> which provides step-by-step instructions for developers new to cloud deployment.</p>
+                </div>
+                
+                <h3>Career Growth</h3>
+                <p>My career progression demonstrates consistent growth from intern to senior developer, with increasing responsibilities in AI integration, cloud deployment, and team leadership. Each role has built upon previous experience, leading to my current focus on cutting-edge educational technology and AI-powered learning systems.</p>
+                
+                <p style="margin-top: 40px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+                    <strong>Key Strengths:</strong> Rapid adaptation to new technologies, consistent project delivery, strong problem-solving abilities, and effective communication with both technical teams and clients across various industries.
+                </p>
+            </div>
+        </div>
+
+        <!-- Achievements Page -->
+        <div class="content-page" id="achievementsPage">
+            <div class="page-header">
+                <h1 class="page-title">Key Achievements</h1>
+                <p class="page-subtitle">Professional Milestones & Recognition</p>
+            </div>
+            <div class="page-content">
+                <div class="achievement-item">
+                    <div class="achievement-title">🎓 AI-Enhanced LMS for Indian Navy</div>
+                    <p>Successfully integrated Moodle with ThoughtJumper platform to build a comprehensive AI-enhanced Learning Management System. Created story-based 3D learning environments with AI-powered NPCs for immersive military education and training.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">📝 Technical Writing Success</div>
+                    <p>Published Docker and AWS EC2 optimization articles with over 2,000 reads on Medium and taught-code.com. Built and maintain a self-hosted technical blog sharing knowledge with the developer community.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🎓 Educational Leadership</div>
+                    <p>Organized and led technology webinars introducing students to AI and modern web development. Actively contributed to developer education through workshops and technical mentoring.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">💳 Global Payment Solutions</div>
+                    <p>Built secure, multi-region Stripe payment portals for UK and US markets. Implemented robust payment processing systems with compliance and security best practices for international clients.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🤖 Multi-Model AI Systems</div>
+                    <p>Developed advanced AI engine using Gemini, Anthropic, and OpenAI APIs. Created prompt library-based system enabling dynamic AI behavior and chaining for enterprise-grade applications.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">📚 Creative AI Collaboration</div>
+                    <p>Co-authored a light novel with AI assistance, using generative tools for plot development and dialogue creation. Demonstrated practical applications of AI in creative industries.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">⚙️ Enterprise System Integration</div>
+                    <p>Successfully implemented Adobe Experience Manager (AEM) with Algolia-style search functionality for enterprise content management. Maintained and optimized production applications with advanced performance tuning.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills Page -->
+        <div class="content-page" id="skillsPage">
+            <div class="page-header">
+                <h1 class="page-title">Skills</h1>
+                <p class="page-subtitle">Comprehensive Technology Expertise</p>
+            </div>
+            <div class="page-content">
+                <h3>Frontend Development</h3>
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <h4>React</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Vue.js</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Svelte</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>HTML5/CSS3</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>EJS</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>TypeScript</h4>
+                        <p>Advanced</p>
+                    </div>
+                </div>
+
+                <h3>Backend & Languages</h3>
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <h4>JavaScript</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Python</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>C++</h4>
+                        <p>Intermediate</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Node.js</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Express.js</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Django/Flask</h4>
+                        <p>Advanced</p>
+                    </div>
+                </div>
+
+                <h3>3D Graphics & Animation</h3>
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <h4>Three.js</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>React Three Fiber</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>WebGL</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Rapier Physics</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Ready Player Me</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Animation Logic</h4>
+                        <p>Advanced</p>
+                    </div>
+                </div>
+
+                <h3>Databases & Cloud</h3>
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <h4>MongoDB</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>PostgreSQL</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Docker</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>AWS EC2</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>CI/CD</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>GitHub Actions</h4>
+                        <p>Advanced</p>
+                    </div>
+                </div>
+
+                <h3>AI & APIs</h3>
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <h4>OpenAI API</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Gemini</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Anthropic Claude</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>LangChain</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>ElevenLabs</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Web Speech API</h4>
+                        <p>Advanced</p>
+                    </div>
+                </div>
+
+                <h3>Enterprise Tools</h3>
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <h4>Adobe AEM</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Adobe EDS</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Stripe Integration</h4>
+                        <p>Expert</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Directus</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Postman</h4>
+                        <p>Advanced</p>
+                    </div>
+                    <div class="skill-item">
+                        <h4>Jira</h4>
+                        <p>Advanced</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blogs Page -->
+        <div class="content-page" id="blogsPage">
+            <div class="page-header">
+                <h1 class="page-title">Technical Writing</h1>
+                <p class="page-subtitle">Knowledge Sharing & Community Impact</p>
+            </div>
+            <div class="page-content">
+                <h3>taught-code.com</h3>
+                <p>My self-hosted technical blog where I publish in-depth articles about Docker optimization, AWS EC2 deployment strategies, and modern web development practices. The blog has reached over 2,000 readers and serves as a platform for sharing practical development insights with the community.</p>
+                
+                <h3>Published Content</h3>
+                <div class="achievement-item">
+                    <div class="achievement-title">🐳 Docker Optimization Strategies</div>
+                    <p>Comprehensive guides on container optimization, multi-stage builds, and deployment best practices. These articles have become go-to resources for developers working with containerized applications.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">☁️ AWS EC2 Deployment Guide</div>
+                    <p>Step-by-step tutorials covering EC2 setup, security configurations, auto-scaling, and cost optimization techniques. Practical insights gained from managing production infrastructure.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🤖 AI Integration in Web Development</div>
+                    <p>Technical articles exploring the integration of OpenAI, Gemini, and Anthropic APIs in web applications, including prompt engineering and dynamic AI behavior implementation.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🎯 Performance & Best Practices</div>
+                    <p>Advanced techniques for web application optimization, CI/CD pipeline setup, and modern development workflows based on real-world project experience.</p>
+                </div>
+                
+                <h3>Platform Presence</h3>
+                <p>In addition to my self-hosted blog, I also publish on <strong>Medium</strong>, reaching a broader developer audience with technical insights and tutorials.</p>
+                
+                <p style="margin-top: 40px;">
+                    <a href="https://taught-code.com" target="_blank" style="color: #fff; text-decoration: none; background: rgba(255,255,255,0.2); padding: 12px 24px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.3); display: inline-block; transition: all 0.3s ease; margin-right: 15px;">
+                        Visit taught-code.com →
+                    </a>
+                    <a href="https://medium.com/@sharmanischay23" target="_blank" style="color: #fff; text-decoration: none; background: rgba(255,255,255,0.2); padding: 12px 24px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.3); display: inline-block; transition: all 0.3s ease;">
+                        Medium Articles →
+                    </a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Projects Page -->
+        <div class="content-page" id="projectsPage">
+            <div class="page-header">
+                <h1 class="page-title">Professional Experience</h1>
+                <p class="page-subtitle">Enterprise Projects & Work History</p>
+            </div>
+            <div class="page-content">
+                <h3>Current Role - Full Stack Developer</h3>
+                <p><strong>Edvanta Technologies Pvt. Ltd, Noida</strong> | <em>January 2022 – Present</em></p>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🎓 ThoughtJumper Ecosystem (2022 – Present)</div>
+                    <p>Lead developer for AI-powered learning ecosystem integrating LMS with immersive storytelling and dynamic NPCs. Built core AI authentication systems, advanced prompt library system, and 3D learning environments with multi-modal learning capabilities.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🤖 AI Chatbot Infrastructure (2022 – Present)</div>
+                    <p>Developed scalable chatbot infrastructure using OpenAI, Gemini, and Anthropic APIs. Created enterprise-grade AI applications with dynamic behavior chaining and intelligent response systems for multiple use cases.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">💳 Global Payment Integration</div>
+                    <p>Built comprehensive Stripe payment portal supporting UK and US regions with multi-currency support, compliance requirements, and advanced fraud detection for international e-commerce clients.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🌐 Enterprise Content Management</div>
+                    <p>Implemented Adobe Experience Manager (AEM) with custom Algolia-style search functionality. Maintained client websites using Svelte and Directus with reusable design system architecture.</p>
+                </div>
+                
+                <h3>Previous Experience</h3>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">💻 Backend Developer (Freelance) - Fiverr</div>
+                    <p><em>October 2021 – February 2022</em><br>
+                    Created scalable backend systems with authentication and flow controls using promises. Managed hosting for Node.js applications with nginx configuration and SSL certificate management using certbot.</p>
+                </div>
+                
+                <div class="achievement-item">
+                    <div class="achievement-title">🚀 Full Stack Developer - AppAvengers Labs</div>
+                    <p><em>October 2020 – October 2021</em><br>
+                    Built dynamic web applications using Node.js, Express.js, and EJS templating with MongoDB. Developed frontend features with Vue.js, integrated third-party APIs, implemented OAuth authentication, and automated deployment workflows with GitHub Actions.</p>
+                </div>
+                
+                <p style="margin-top: 40px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 12px; border: 1px solid rgba(255,255,255,0.2);">
+                    <strong>Career Highlights:</strong> Consistently delivered projects on time, effectively handled client queries, organized technology webinars, and maintained high-performance production applications across multiple industries including education, e-commerce, and enterprise content management.
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
